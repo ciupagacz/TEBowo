@@ -37,7 +37,13 @@
 
   lastHeight = 0;
 
-  // Global canvas offset from the top-left corner of the screen
+  // Window scale referring to 960 x 540 resolution
+  window.scaleX = 0;
+
+  window.scaleY = 0;
+
+  // Canvas offset from the top-left corner of the screen
+  // It's also being scaled using last two variables
   window.offsetX = 0;
 
   window.offsetY = 0;
@@ -52,17 +58,39 @@
     context.globalAlpha = object.alpha / 100;
     if (object.value === void 0) {
       if (fill.r === void 0) {
-        return context.drawImage(fill, object.x, object.y, object.width, object.height);
+        if (!object.rotation) {
+          return context.drawImage(fill, object.x, object.y, object.width, object.height);
+        } else {
+          context.save();
+          context.translate(object.x + object.width / 2, object.y + object.height / 2);
+          context.rotate(object.rotation * Math.PI / 180);
+          context.drawImage(fill, -object.width / 2, -object.height / 2, object.width, object.height);
+          return context.restore();
+        }
       } else {
         context.fillStyle = "rgb(" + fill.r + "," + fill.g + "," + fill.b + ")";
         return context.fillRect(object.x, object.y, object.width, object.height);
       }
     } else {
       context.fillStyle = "rgb(" + fill.r + "," + fill.g + "," + fill.b + ")";
-      context.font = object.size + "px orangeKid";
-      return object.value.split("\n").forEach(function(line, current) {
-        return context.fillText(line, object.x, object.y + (current * object.size), 1280);
-      });
+      context.font = object.size + "px comicSans";
+      if (!object.underline) {
+        return object.value.split("\n").forEach(function(line, current) {
+          return context.fillText(line, object.x, object.y + (current * object.size), 960);
+        });
+      } else {
+        return object.value.split("\n").forEach(function(line, current) {
+          var correctY;
+          correctY = object.y + (current * object.size);
+          context.fillText(line, object.x, correctY, 960);
+          context.beginPath();
+          context.strokeStyle = context.fillStyle;
+          context.lineWidth = 2;
+          context.moveTo(object.x, correctY + 8);
+          context.lineTo(object.x + context.measureText(line).width, correctY + 8);
+          return context.stroke();
+        });
+      }
     }
   };
 
@@ -76,12 +104,10 @@
     }
     if (window.scene === 0) {
       window.startHandler();
-    }
-    if (window.scene === 1) {
+    } else if (window.scene === 1) {
       window.menuHandler();
     }
-    window.render(window.build.base, window.build.color);
-    return window.render(window.cursor.base, window.cursor.src);
+    return window.render(window.buildText, window.white);
   };
 
   setup = function() {
@@ -89,7 +115,9 @@
     if (window.innerWidth / 16 > window.innerHeight / 9) {
       renderer.width = 16 * Math.floor(window.innerHeight / 9);
       renderer.height = window.innerHeight;
-      border = (8 * window.innerWidth) / 1280;
+      renderer.width -= renderer.width % 20;
+      renderer.height -= renderer.height % 20;
+      border = Math.floor((8 * window.innerWidth) / 960);
       renderer.style.borderTop = 0;
       renderer.style.borderBottom = 0;
       renderer.style.borderLeft = border + "px solid white";
@@ -97,7 +125,9 @@
     } else {
       renderer.width = window.innerWidth;
       renderer.height = 9 * Math.floor(window.innerWidth / 16);
-      border = (8 * window.innerHeight) / 720;
+      renderer.width -= renderer.width % 20;
+      renderer.height -= renderer.height % 20;
+      border = Math.floor((8 * window.innerHeight) / 540);
       renderer.style.borderLeft = 0;
       renderer.style.borderRight = 0;
       renderer.style.borderTop = border + "px solid white";
@@ -105,13 +135,15 @@
     }
     renderer.style.width = renderer.width + "px";
     renderer.style.height = renderer.height + "px";
-    renderer.width = 1280;
-    renderer.height = 720;
+    window.scaleX = renderer.width / 960;
+    window.scaleY = renderer.height / 540;
+    window.offsetX = Math.floor(((window.innerWidth - renderer.width) / 2) / window.scaleX);
+    window.offsetY = Math.floor(((window.innerHeight - renderer.height) / 2) / window.scaleY);
+    renderer.width = 960;
+    renderer.height = 540;
     context.imageSmoothingEnabled = false;
     lastWidth = window.innerWidth;
     lastHeight = window.innerHeight;
-    window.offsetX = (window.innerWidth - renderer.width) / 2;
-    window.offsetY = (window.innerHeight - renderer.height) / 2;
     prevScale = scale;
     return scale = renderer.width / 1280;
   };

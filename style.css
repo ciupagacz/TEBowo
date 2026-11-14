@@ -1,6 +1,6 @@
 @font-face {
-  font-family: orangeKid;
-  src: url("orangeKid.otf") format("truetype");
+	font-family: comicSans;
+	src: url("./ComicSansMS-Regular.ttf") format("truetype");
 }
 
 html {
@@ -26,9 +26,4 @@ body {
 	align-items: center;
 }
 
-canvas {
-	overflow: hidden;
-	cursor: none;
-
-	image-rendering: pixelated;
-}
+canvas { image-rendering: pixelated; }
