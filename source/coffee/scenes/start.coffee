@@ -1,83 +1,121 @@
-init = false
-hiding = false
-animationTimer = 0
+# startScene() o.o
+#
+# Opis:
+# Funkcja ta operuje wszystkimi zjawiskami zachodzącymi w scenie
+# startowej o ID równym 0. Od pierwszej klatki aż do zmiany sceny
+# na ekranie są renderowane obiekty i prowadzone potrzebne kalkulacje.
+(->@)().startScene = () ->
+	# Rysuj obiekty na ekranie.
+	_draw()
+	# Prowadź potrzebne kalkulacje.
+	_handle()
 
-window.startHandler = () ->
-	if !init
-		initialize()
-		init = true
+# Prywatna funkcja rysująca obiekty sceny startowej na ekranie.
+_draw = () ->
+	# Pętla przechodząca przez wszystkie elementy Background.
+	for obj in start.Background
+		# Rysujemy tła z kolorem zależącym od statusu animacji.
+		if !start.animation
+			render obj, start.BackgroundColor[0]
+		else if start.animationTimer < 25
+			render obj, start.BackgroundColor[1]
+		else
+			render obj, start.BackgroundColor[2]
 
-	render()
-	handle()
+		# Rysujemy małe strzałki na przodzie każdego tła.
+		render obj, start.BackgroundSrc
 
-initialize = () ->
-	window.start.background[0].x = 0
-	window.start.background[0].y = 0
-	window.start.background[1].x = -960
-	window.start.background[1].y = 0
-	window.start.background[2].x = 0
-	window.start.background[2].y = 540
-	window.start.background[3].x = -960
-	window.start.background[3].y = 540
-
-render = () ->
-	for cur in window.start.background
-		if !window.start.animation
-			window.render cur, window.start.backgroundColor[0]
-		else if animationTimer < 25
-			window.render cur, window.start.backgroundColor[1]
-		else window.render cur, window.start.backgroundColor[2]
-
-		window.render cur, window.start.backgroundSrc
-
-	if !window.start.animation
-		window.render window.start.TEBulinek, window.start.TEBulinekSrc[0]
-		window.render window.start.clap, window.start.clapSrc[0]
-		window.render window.start.pressText, window.white
+	# Rysujemy obiekty początkowe.
+	if !start.animation
+		render start.TEBulinek, start.TEBulinekSrc[0]
+		render start.Clap, start.ClapSrc[0]
+		render start.PressText, White
 	else
-		if animationTimer < 5
-			window.render window.start.TEBulinek, window.start.TEBulinekSrc[1]
-			window.render window.start.clap, window.start.clapSrc[1]
-		else if animationTimer < 25
-			window.render window.start.TEBulinek, window.start.TEBulinekSrc[0]
-			window.render window.start.clap, window.start.clapSrc[0]
-		else if animationTimer < 30
-			window.render window.start.TEBulinek, window.start.TEBulinekSrc[1]
-			window.render window.start.clap, window.start.clapSrc[1]
-		else if animationTimer < 50
-			window.render window.start.TEBulinek, window.start.TEBulinekSrc[0]
-			window.render window.start.clap, window.start.clapSrc[0]
-		else window.scene = 1
+		# Rysujemy daną teksturę TEBulinka i jego płetw w
+		# zależności od obecnej klatki animacji startowej.
+		if start.animationTimer < 5 
+			render start.TEBulinek, start.TEBulinekSrc[1]
+			render start.Clap, start.ClapSrc[1]
+		else if start.animationTimer < 25
+			render start.TEBulinek, start.TEBulinekSrc[0]
+			render start.Clap, start.ClapSrc[0]
+		else if start.animationTimer < 30
+			render start.TEBulinek, start.TEBulinekSrc[1]
+			render start.Clap, start.ClapSrc[1]
+		else if start.animationTimer < 50
+			render start.TEBulinek, start.TEBulinekSrc[0]
+			render start.Clap, start.ClapSrc[0]
+		else
+			# Gdy animacja zakończy się resetujemy status
+			# kursora myszy i zmieniamy scenę.
+			document.body.style.cursor = "auto"
+			window.scene = 1
 
-handle = () ->
-	if !window.start.animation
-		textHandler()
+# Prywatna funkcja zajmująca się obliczeniami sceny i innymi pierdołami.
+# Odwołuje się również do paru innych prywatnych wspomagających funkcji.
+_handle = () ->
+	# Przed animacją.
+	if !start.animation
+		# Odwołanie do prywatnej funkcji zarządzającej animacją tekstu.
+		_handleText()
 
-		if window.start.TEBulinek.hover
+		# Zmieniamy wygląd kursora myszy w zależności od
+		# statusu najechania na TEBulinka.
+		# Może przy okazji przedstawię, co oznacza całe te nazewnictwo.
+		# pointer - kursor myszy przy najechaniu na jakiś obiekt.
+		# auto - kursor myszy w domyślnym stanie.
+		# wait - kursor myszy w trakcie ładowania obiektu.
+		if start.TEBulinek.hover
 			document.body.style.cursor = "pointer"
-		else document.body.style.cursor = "auto"
+		else
+			document.body.style.cursor = "auto"
 
+	# W trakcie animacji.
 	else
-		if !animationTimer
+		# Zagraj dźwięk i zmień kursor myszy podczas pierwszej
+		# klatki animacji.
+		if start.animationTimer == 0
 			document.body.style.cursor = "wait"
-			window.start.sound.play()
+			start.LoadSfx.play()
 
-		animationTimer++
+		# Zwiększanie licznika czasowego.
+		start.animationTimer++
 
-	backgroundHandler()
+	# Odwołanie do prywatnej funkcji zarządzającej animacją tła.
+	_handleBackground()
 
-textHandler = () ->
-	if !hiding
-		window.start.pressText.alpha += 2
-	else window.start.pressText.alpha -= 2
+# Prywatna funkcja zajmująca się animacją tekstu.
+_handleText = () ->
+	# Zwiększaj / zmniejszaj przezroczystość w zależności od
+	# obecnej fazy animacji tekstu.
+	if !start.isFading
+		start.PressText.alpha += 2
+	else
+		start.PressText.alpha -= 2
 
-	if window.start.pressText.alpha >= 100 || window.start.pressText.alpha < 50
-		hiding = !hiding
+	# Zmień fazę animacji tekstu w zależności od
+	# obecnej przezroczystości.
+	if start.PressText.alpha >= 100 or start.PressText.alpha < 50
+		start.isFading = !start.isFading
 
-backgroundHandler = () ->
-	for cur in window.start.background
-		cur.x += 1.6
-		cur.y -= 0.9
+# Prywatna funkcja zajmująca się animacją tła.
+_handleBackground = () ->
+	# Serfuj przez obiekty w Background.
+	for obj in start.Background
+		# Zmień ich pozycję o ratio ekranu.
+		obj.x += 1.6
+		obj.y -= 0.9
 
-	if window.start.background[3].x > 0
-		initialize()
+	if start.Background[3].x > 0
+		# Zresetuj pozycje tła, gdy te opuszczą ekran.
+		start.Background[0].x = 0
+		start.Background[0].y = 0
+
+		start.Background[1].x = -960
+		start.Background[1].y = 0
+
+		start.Background[2].x = 0
+		start.Background[2].y = 540
+
+		start.Background[3].x = -960
+		start.Background[3].y = 540

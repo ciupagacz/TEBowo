@@ -1,6 +1,6 @@
 node_modules
 assets/old
 source/old
-Makefile
+c.cmd
 package-lock.json
 package.json

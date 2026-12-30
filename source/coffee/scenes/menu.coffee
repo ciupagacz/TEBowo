@@ -1,191 +1,256 @@
-init = false
+# menuScene() o.o
+#
+# Opis:
+# Funkcja ta operuje wszystkimi zjawiskami zachodzącymi w scenie
+# menu głównego o ID równym 1. Od pierwszej klatki aż do zmiany sceny
+# na ekranie są renderowane obiekty i prowadzone potrzebne kalkulacje.
+(->@)().menuScene = () ->
+	# Rysuj obiekty na ekranie.
+	_draw()
+	# Prowadź potrzebne kalkulacje.
+	_handle()
 
-window.menuHandler = () ->
-	if !init
-		initialize()
-		init = true
+# Prywatna funkcja rysująca obiekty menu głównego na ekranie.
+# Odwołuje się do paru innych prywatnych funkcji.
+_draw = () ->
+	# Odwołanie do prywatnej funkcji rysującej tło.
+	_drawBackground()
+	# Odwołanie do prywatnej funkcji rysującej główne elementy menu.
+	_drawMain()
+	# Odwołanie do prywatnej funkcji rysującej schowek i jego elementy.
+	_drawClipboard()
 
-	renderBackground()
-	renderMain()
-	renderClipboard()
-
-	handle()
-	handleBackground()
-	handleMain()
-	handleClipboard()
-
-initialize = () ->
-	document.body.style.cursor = "auto"
-
-	window.menu.background[0].x = 0
-	window.menu.background[0].y = 0
-	window.menu.background[1].x = 0
-	window.menu.background[1].y = 540
-	window.menu.background[2].x = 960
-	window.menu.background[2].y = 0
-	window.menu.background[3].x = 960
-	window.menu.background[3].y = 540
-	window.menu.background[4].x = 1920
-	window.menu.background[4].y = 0
-	window.menu.background[5].x = 1920
-	window.menu.background[5].y = 540
-
-renderBackground = () ->
-	if window.menu.background[0].x > -960
-		window.render window.menu.background[0], window.menu.backgroundSrc
-		window.render window.menu.background[1], window.menu.backgroundSrc
-		window.render window.menu.background[2], window.menu.backgroundSrc
-		window.render window.menu.background[3], window.menu.backgroundSrc
+# Prywatna funkcja rysująca tło menu głównego.
+_drawBackground = () ->
+	# W zależności od pozycji tła rysujemy 4 z 6 obiektów Background.
+	if menu.Background[0].x > -960
+		render menu.Background[0], menu.BackgroundSrc
+		render menu.Background[1], menu.BackgroundSrc
+		render menu.Background[2], menu.BackgroundSrc
+		render menu.Background[3], menu.BackgroundSrc
 	else
-		window.render window.menu.background[2], window.menu.backgroundSrc
-		window.render window.menu.background[3], window.menu.backgroundSrc
-		window.render window.menu.background[4], window.menu.backgroundSrc
-		window.render window.menu.background[5], window.menu.backgroundSrc
+		render menu.Background[2], menu.BackgroundSrc
+		render menu.Background[3], menu.BackgroundSrc
+		render menu.Background[4], menu.BackgroundSrc
+		render menu.Background[5], menu.BackgroundSrc
 
-renderMain = () ->
-	window.render window.menu.gradient, window.menu.gradientSrc
+# Prywatna funkcja rysująca główne elementy menu głównego.
+_drawMain = () ->
+	# Przezroczyste ciemne tło głównej części menu głównego.
+	render menu.Gradient, menu.GradientSrc
 
-	window.render window.menu.logo.shadow, window.menu.logoSrc.shadow
-	if !window.menu.logo.base.hover
-		window.render window.menu.logo.base, window.menu.logoSrc.baseOff
+	# Kręcąca się strzałka, jej cień oraz tekst tytułu gry.
+	render menu.Logo.Shadow, menu.LogoSrc.Shadow
+	if !menu.Logo.Base.hover
+		render menu.Logo.Base, menu.LogoSrc.BaseOff
 	else
-		window.render window.menu.logo.base, window.menu.logoSrc.baseOn
-	window.render window.menu.logo.text, window.white
+		render menu.Logo.Base, menu.LogoSrc.BaseOn
+	render menu.Logo.Text, White
 
-	if !window.menu.button.start.hover
-		window.render window.menu.button.start, window.menu.buttonSrc.startOff
-	else window.render window.menu.button.start, window.menu.buttonSrc.startOn
-	window.render window.menu.buttonText.start, window.white
-
-	if !window.menu.button.settings.hover
-		window.render window.menu.button.settings, window.menu.buttonSrc.settingsOff
-	else window.render window.menu.button.settings, window.menu.buttonSrc.settingsOn
-	window.render window.menu.buttonText.settings, window.white
-
-	if !window.menu.button.about.hover
-		window.render window.menu.button.about, window.menu.buttonSrc.aboutOff
-	else window.render window.menu.button.about, window.menu.buttonSrc.aboutOn
-	window.render window.menu.buttonText.about, window.white
-
-	window.render window.menu.github, window.menu.githubSrc
-	window.render window.menu.versionText, window.white
-
-renderClipboard = () ->
-	window.render window.menu.clipboard, window.menu.clipboardSrc
-
-	if window.menu.sections.current == 0
-		window.render window.menu.sections.default.text, window.black
-	else if window.menu.sections.current == 1
-		window.render window.menu.sections.settings.text, window.black
+	# Przycisk i tekst startu.
+	if !menu.Button.Start.hover
+		render menu.Button.Start, menu.ButtonSrc.StartOff
 	else
-		window.render window.menu.sections.about.text, window.black
+		render menu.Button.Start, menu.ButtonSrc.StartOn
+	render menu.ButtonText.Start, White
 
-handle = () ->
-	if window.menu.clipboardBar.hover && window.menu.clipChange
-		window.menu.clipboardBar.hover = false
+	# Przycisk i tekst ustawień.
+	if !menu.Button.Settings.hover
+		render menu.Button.Settings, menu.ButtonSrc.SettingsOff
+	else
+		render menu.Button.Settings, menu.ButtonSrc.SettingsOn
+	render menu.ButtonText.Settings, White
 
-	if(
-		window.menu.logo.base.hover ||
+	# Przycisk i tekst informacji o grze.
+	if !menu.Button.About.hover
+		render menu.Button.About, menu.ButtonSrc.AboutOff
+	else
+		render menu.Button.About, menu.ButtonSrc.AboutOn
+	render menu.ButtonText.About, White
 
-		window.menu.button.start.hover ||
-		window.menu.button.settings.hover ||
-		window.menu.button.about.hover ||
+	# Przycisk GitHuba i tekst informujący o wersji gry.
+	render menu.GitHub, menu.GitHubSrc
+	render menu.VersionText, White
 
-		window.menu.github.hover ||
+# Prywatna funkcja rysująca schowek i jego elementy w zależności
+# od obecnej sekcji.
+_drawClipboard = () ->
+	# Podstawa schowka.
+	render menu.Clipboard, menu.ClipboardSrc
 
-		window.menu.clipboardBar.hover
+	if menu.Section.current == 0
+		render menu.Section.default.Text, Black
+	else if menu.Section.current == 1
+		render menu.Section.settings.Text, Black
+	else
+		render menu.Section.about.Text, Black
+
+# Prywatna funkcja zajmująca się obliczeniami sceny i innymi pierdołami.
+# Odwołuje się również do paru innych prywatnych wspomagających funkcji.
+_handle = () ->
+	# Nie zezwalaj na kliknięcie w kolizję schowka w trakcie
+	# jego animacji.
+	if menu.ClipboardBar.hover and menu.clipChange
+		menu.ClipboardBar.hover = false
+
+	# Tworzymy lokalną zmienną, która stwierdza, czy którykolwiek z
+	# elementów menu głównego koliduje z kursorem myszy.
+	_isHovering = (
+		menu.Logo.Base.hover or
+
+		menu.Button.Start.hover or
+		menu.Button.Settings.hover or
+		menu.Button.About.hover or
+
+		menu.GitHub.hover or
+
+		menu.ClipboardBar.hover
 	)
+
+	# W zależności od zawartości lokalnej zmiennej ustalamy
+	# obecny status kursora.
+	# Dla szybkiego przypomnienia.
+	# pointer - kursor myszy przy najechaniu na jakiś obiekt.
+	# auto - kursor myszy w domyślnym stanie.
+	# wait - kursor myszy w trakcie ładowania obiektu.
+	if _isHovering 
 		document.body.style.cursor = "pointer"
-	else document.body.style.cursor = "auto"
+	else
+		document.body.style.cursor = "auto"
 
-handleBackground = () ->
-	for cur in window.menu.background
-		if window.menu.background[0].x > -960
-			cur.x -= 1.6
-			cur.y -= 0.9
-		else if window.menu.background[2].x > -960
-			cur.x -= 1.6
-			cur.y += 0.9
+	# Odwołanie do prywatnej funkcji zarządzającej animacją tła.
+	_handleBackground()
+	# Odwołanie do prywatnej funkcji zarządzającej główną
+	# częścią menu głównego.
+	_handleMain()
+	# Odwołanie do prywatnej funkcji zarządzającej schowkiem,
+	# jego sekcjami i elementami.
+	_handleClipboard()
+
+# Prywatna funkcja zajmująca się animacją tła.
+_handleBackground = () ->
+	# Serfuj przez obiekty w Background.
+	for obj in menu.Background
+		# Dostosowywujemy animację w zależności od pozycji tła.
+		# Zauważ, że przesuwamy tło o ratio ekranu.
+		if menu.Background[0].x > -960
+			obj.x -= 1.6
+			obj.y -= 0.9
+		else if menu.Background[2].x > -960
+			obj.x -= 1.6
+			obj.y += 0.9
 		else
-			window.menu.background[0].x = 0
-			window.menu.background[0].y = 0
-			window.menu.background[1].x = 0
-			window.menu.background[1].y = 540
-			window.menu.background[2].x = 960
-			window.menu.background[2].y = 0
-			window.menu.background[3].x = 960
-			window.menu.background[3].y = 540
-			window.menu.background[4].x = 1920
-			window.menu.background[4].y = 0
-			window.menu.background[5].x = 1920
-			window.menu.background[5].y = 540
+			# Zresetuj pozycje tła, gdy te zacznie wychodzić
+			# poza ekran.
+			menu.Background[0].x = 0
+			menu.Background[0].y = 0
 
+			menu.Background[1].x = 0
+			menu.Background[1].y = 540
+
+			menu.Background[2].x = 960
+			menu.Background[2].y = 0
+
+			menu.Background[3].x = 960
+			menu.Background[3].y = 540
+
+			menu.Background[4].x = 1920
+			menu.Background[4].y = 0
+
+			menu.Background[5].x = 1920
+			menu.Background[5].y = 540
+
+			# Zresetuj pętlę.
 			break
 
-handleMain = () ->
-	window.menu.logo.base.rotation += 0.5
-	if window.menu.logo.base.rotation >= 360
-		window.menu.logo.base.rotation = window.menu.logo.base.rotation -= 360
-	window.menu.logo.shadow.rotation = window.menu.logo.base.rotation
+# Prywatna funkcja zajmująca się główną częścią menu głównego.
+_handleMain = () ->
+	# Obracaj strzałkę o połowę stopnia.
+	menu.Logo.Base.rotation += 0.5
+	# Zmniejsz rotację o 360 stopni, gdy zostanie przekroczona.
+	if menu.Logo.Base.rotation >= 360
+		menu.Logo.Base.rotation -= 360
 
-	if window.menu.logo.base.hover
-		window.menu.logo.text.alpha = 50
-	else window.menu.logo.text.alpha = 100
+	# Ustaw tą samą rotację dla cienia strzałki.
+	menu.Logo.Shadow.rotation = menu.Logo.Base.rotation
 
-	if window.menu.button.start.hover
-		window.menu.buttonText.start.alpha = 50
-	else window.menu.buttonText.start.alpha = 100
-
-	if window.menu.button.settings.hover
-		window.menu.buttonText.settings.alpha = 50
-	else window.menu.buttonText.settings.alpha = 100
-
-	if window.menu.sections.current == 1
-		window.menu.buttonText.settings.underline = true
-	else window.menu.buttonText.settings.underline = false
-
-	if window.menu.button.about.hover
-		window.menu.buttonText.about.alpha = 50
-	else window.menu.buttonText.about.alpha = 100
-
-	if window.menu.sections.current == 2
-		window.menu.buttonText.about.underline = true
-	else window.menu.buttonText.about.underline = false
-
-	if window.menu.github.hover
-		window.menu.github.alpha = 50
-		window.menu.versionText.alpha = 50
+	# Zmień przezroczystość tekstu w zależności od stanu
+	# najechania kursora myszki na strzałkę.
+	if menu.Logo.Base.hover
+		menu.Logo.Text.alpha = 50
 	else
-		window.menu.github.alpha = 100
-		window.menu.versionText.alpha = 100
+		menu.Logo.Text.alpha = 100
 
-clipTimer = 0
+	# Zmień przezroczystość tekstu w zależności
+	# od stanu najechania kursora myszki na przycisk startu.
+	if menu.Button.Start.hover
+		menu.ButtonText.Start.alpha = 50
+	else
+		menu.ButtonText.Start.alpha = 100
 
-handleClipboard = () ->
-	if window.menu.clipChange
-		if clipTimer < 30
-			if !window.menu.clipActive
-				window.menu.clipboard.y -= 15
-				window.menu.clipboardBar.y -= 15
+	# Zmień przezroczystość tekstu w zależności
+	# od stanu najechania kursora myszki na przycisk ustawień.
+	if menu.Button.Settings.hover
+		menu.ButtonText.Settings.alpha = 50
+	else
+		menu.ButtonText.Settings.alpha = 100
 
-				window.menu.sections.default.text.y -= 15
+	# Podkreśl tekst przycisku ustawień, gdy jest ona obecną
+	# sekcją schowka.
+	menu.ButtonText.Settings.underline = (menu.Section.current == 1)
 
-				window.menu.sections.settings.text.y -= 15
+	# Zmień przezroczystość tekstu w zależności od stanu
+	# najechania kursora myszki na przycisk informacji o grze.
+	if menu.Button.About.hover
+		menu.ButtonText.About.alpha = 50
+	else
+		menu.ButtonText.About.alpha = 100
 
-				window.menu.sections.about.text.y -= 15
+	# Podkreśl tekst przycisku informacji o grze, gdy jest ona
+	# obecną sekcją schowka.
+	menu.ButtonText.About.underline = (menu.Section.current == 2)
+
+	# Zmień przezroczystość przycisku kierującego do GitHuba i
+	# tekstu wersji, gdy kursor myszy znajduje się nad logiem GitHuba.
+	if menu.GitHub.hover
+		menu.GitHub.alpha = 50
+		menu.VersionText.alpha = 50
+	else
+		menu.GitHub.alpha = 100
+		menu.VersionText.alpha = 100
+
+# Prywatna funkcja zajmująca się schowkiem i jego elementami.
+_handleClipboard = () ->
+	# Reaguj na animację schowka.
+	if menu.clipChange
+		if menu.clipTimer < 30
+			# Pokaż schowek z dołu ekranu.
+			if !menu.clipActive
+				menu.Clipboard.y -= 15
+				menu.ClipboardBar.y -= 15
+
+				menu.Section.default.Text.y -= 15
+
+				menu.Section.settings.Text.y -= 15
+
+				menu.Section.about.Text.y -= 15
+			# Schowaj schowek poza ekran.
 			else
-				window.menu.clipboard.y += 15
-				window.menu.clipboardBar.y += 15
+				menu.Clipboard.y += 15
+				menu.ClipboardBar.y += 15
 
-				window.menu.sections.default.text.y += 15
+				menu.Section.default.Text.y += 15
 
-				window.menu.sections.settings.text.y += 15
+				menu.Section.settings.Text.y += 15
 
-				window.menu.sections.about.text.y += 15
+				menu.Section.about.Text.y += 15
 
-			clipTimer++
+			# Zwiększ licznik czasowy.
+			menu.clipTimer++
 		else
-			window.menu.clipChange = false
-			window.menu.clipActive = !window.menu.clipActive
+			# Zresetuj animację, zmień status schowka i wyzeruj
+			# licznik czasowy animacji.
+			menu.clipChange = false
+			menu.clipActive = !menu.clipActive
 
-			clipTimer = 0
+			menu.clipTimer = 0
